@@ -1,141 +1,261 @@
-# HTTP Server From Scratch + WebSocket Chat Server (Python)
+# HTTP Server From Scratch + WebSocket Chat Server
 
-**Software-only project | Python 3.10+ | Team of 3**
+A lightweight HTTP server and real-time WebSocket chat application built entirely using **Python raw TCP sockets** and standard library modules.
 
-This project contains two connected components:
-1. A small HTTP/1.0 and HTTP/1.1 server implemented over raw TCP sockets.
-2. A WebSocket chat server implemented over the same TCP connection, including the RFC 6455 handshake and frame handling.
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![Networking](https://img.shields.io/badge/Networking-TCP%20%7C%20HTTP%20%7C%20WebSocket-orange)
+![Tests](https://img.shields.io/badge/Tests-5%20Passed-success)
+![License](https://img.shields.io/badge/Project-Educational-purple)
 
-No Flask, Django, FastAPI, `http.server`, or third-party WebSocket package is used. The implementation uses Python's standard library only.
+## Project Overview
 
-## Requirements
+This project demonstrates how HTTP servers and WebSocket communication work internally without relying on high-level web frameworks.
 
-- Python 3.10 or newer (Python 3.12/3.13 recommended)
-- VS Code (recommended editor; not a compiler)
-- A modern browser
-- Optional: `curl` for command-line testing
+It contains two major components:
 
-No `pip install` is required. `requirements.txt` is intentionally empty of third-party packages.
+1. **HTTP Server:** Handles client requests using raw TCP sockets, parses HTTP messages, routes requests, and generates responses.
+2. **WebSocket Chat Server:** Supports real-time, two-way communication using the WebSocket protocol.
 
-## Run on Windows (VS Code / PowerShell)
+The project uses Python's standard library without Flask, Django, FastAPI, or third-party WebSocket frameworks.
 
-1. Extract `http-websocket-suite-python.zip`.
-2. Open the extracted `http-websocket-suite` folder in VS Code.
-3. Open **Terminal → New Terminal**.
-4. Check Python:
+## Key Features
 
-   ```powershell
-   py --version
-   ```
+### HTTP Server
+- TCP socket-based server implementation.
+- HTTP request-line and header parsing.
+- GET and POST request handling.
+- Request body and Content-Length processing.
+- Route handling for `/`, `/about`, `/chat`, and `/submit`.
+- Static HTML, CSS, and JavaScript delivery.
+- HTTP keep-alive support.
+- HTTP error responses: 400, 404, 405, 413, 429, and 500.
+- Concurrent client handling using Python threads.
+- Access logging and basic rate limiting.
 
-   If `py` is not recognized, install Python from https://www.python.org/downloads/ and enable **Add Python to PATH** during installation.
+### WebSocket Chat Server
+- RFC 6455 WebSocket handshake.
+- WebSocket frame parsing and writing.
+- Real-time message broadcasting.
+- Multiple chat rooms: General, Random, and Help.
+- Usernames and online-user tracking.
+- Private direct messaging (DM).
+- Typing indicators.
+- Recent message history.
+- Ping/Pong heartbeat.
+- Rule-based chatbot responses.
 
-5. Start the server:
+### Frontend
+- HTML, CSS, and JavaScript interface.
+- Browser-based chat application.
+- Room switching and online-user display.
+- Private messaging interface.
 
-   ```powershell
-   py main.py
-   ```
-
-   Or double-click `run_windows.bat`.
-
-6. Open these addresses:
-
-   - Home: http://localhost:8080/
-   - About: http://localhost:8080/about
-   - Chat: http://localhost:8080/chat
-
-7. Open `/chat` in two browser tabs, choose different usernames, and test live chat, rooms, typing, and private messages.
-
-8. Stop the server with **Ctrl+C** in the terminal.
-
-### If port 8080 is already in use
-
-PowerShell:
-
-```powershell
-$env:PORT=8081
-py main.py
-```
-
-Then open `http://localhost:8081/`. (The chat WebSocket uses the same port automatically.)
-
-## Test with curl
-
-```powershell
-curl.exe -i http://localhost:8080/about
-curl.exe -i -X POST -d "name=Rahul&message=Hello" http://localhost:8080/submit
-curl.exe -i http://localhost:8080/not-found
-```
-
-Expected status codes: `200`, `200`, and `404`.
-
-## Run the included unit tests
-
-```powershell
-py -m unittest discover -s tests -v
-```
-
-## Folder structure
+## System Architecture
 
 ```text
-http-websocket-suite/
+              Web Browser
+                   |
+                   | HTTP Request
+                   | WebSocket Upgrade
+                   v
+          Python TCP Socket Server
+                   |
+             HTTP Request Parser
+                   |
+              HTTP Router
+                   |
+          +--------+---------+
+          |                  |
+          v                  v
+     HTTP Responses     WebSocket Handler
+          |                  |
+          v                  v
+     Static Files       WebSocket Hub
+                             |
+                   +---------+---------+
+                   |         |         |
+                General    Random     Help
+                   |
+             Private Messages
+                   |
+              Chat Clients
+```
+
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python 3 | Server-side implementation |
+| TCP Sockets | Network communication |
+| HTTP/1.x | Request-response communication |
+| WebSocket | Real-time communication |
+| HTML | Frontend structure |
+| CSS | Frontend styling |
+| JavaScript | Browser-side interaction |
+| Python unittest | Automated testing |
+| Git and GitHub | Version control |
+
+## Project Structure
+
+```text
+http-websocket-server-python/
+|
 ├── main.py
 ├── requirements.txt
 ├── run_windows.bat
 ├── README.md
+|
 ├── internal/
-│   ├── httpserver/       # TCP listener, HTTP parser, router, responses
-│   ├── websocket/        # handshake, frame client, hub, rule-based bot
-│   └── middleware/       # access logging and rate limiting
-├── static/               # HTML, CSS, browser JavaScript
-├── logs/                 # access.log is generated/appended at runtime
-├── docs/                 # architecture and protocol notes
-└── tests/                # small unit tests
+│   ├── httpserver/
+│   ├── websocket/
+│   └── middleware/
+|
+├── static/
+│   ├── css/
+│   ├── js/
+│   └── uploads/
+|
+├── docs/
+├── logs/
+└── tests/
 ```
 
-## Features
+## Installation and Execution
 
-### HTTP server
-- Raw TCP listener using `socket`
-- Request line, headers, content length and request body parsing
-- GET and POST routes (`/`, `/about`, `/chat`, `/submit`)
-- Static HTML, CSS and JavaScript delivery
-- HTTP keep-alive
-- 400, 404, 405, 413, 429 and 500 responses
-- One Python thread per accepted client connection
-- Access logging and basic rate limiting
+### Requirements
+- Python 3.10 or newer.
+- Visual Studio Code (recommended).
+- Modern web browser.
+- Git (optional).
 
-### WebSocket chat
-- HTTP Upgrade handshake (`101 Switching Protocols`)
-- WebSocket frame parsing and writing
-- Rooms: `general`, `random`, `help`
-- Username and online-user list
-- Room broadcast, typing indicator, private messages
-- Recent message history
-- Ping/Pong heartbeat
-- Simple rule-based auto-reply bot (not a generative AI model)
+### 1. Clone the repository
 
-## Team division
+```bash
+git clone https://github.com/ThummalacherlaNagarjuna/http-websocket-server-python.git
+```
 
-- **Member 1 – Core networking:** TCP listener, HTTP parsing, WebSocket handshake, frame read/write.
-- **Member 2 – Application logic:** routing, forms, rooms, direct messages, bot rules, rate limiting.
-- **Member 3 – Frontend and quality:** HTML/CSS/JS, browser testing, logs, documentation, demo.
+### 2. Open the project
 
-## Important scope and limitations
+```bash
+cd http-websocket-server-python
+```
 
-This is an educational implementation, not a production-ready public web server. It supports a deliberately limited subset of HTTP/1.x and WebSocket behavior. It does not currently provide TLS/HTTPS, HTTP/2, HTTP/3, user authentication, persistent chat storage, or production-grade security. Do not expose it directly to the public internet.
+### 3. Check Python
 
-The "AI bot" is rule-based keyword/phrase matching; it does not call an AI service.
+```bash
+py --version
+```
 
-## Viva quick answers
+### 4. Start the server
 
-- **HTTP server from scratch:** Read HTTP requests from a raw TCP socket, parse them, and manually construct HTTP responses.
-- **Keep-alive:** Reuse one TCP connection for more than one HTTP request.
-- **Why threads?** To allow multiple client connections to be handled concurrently.
-- **HTTP vs WebSocket:** HTTP is request/response; WebSocket keeps a two-way connection open.
-- **Handshake:** The HTTP Upgrade exchange that switches the connection to WebSocket.
-- **Hub:** Tracks connected clients and distributes room or direct messages.
+```bash
+py main.py
+```
 
+No third-party package installation is required for the current implementation.
 
-## Private direct messages (DM)
-After at least two users join the same room, the Online Users list shows a **DM** button beside each other user. Click it to open a private conversation. Messages are sent only to the selected user. Click **Back to room** to return to the room chat.
+### 5. Open in your browser
+
+| Endpoint | Description |
+|---|---|
+| http://localhost:8080/ | Home page |
+| http://localhost:8080/about | About page |
+| http://localhost:8080/chat | Chat application |
+
+Open the chat page in multiple browser tabs with different usernames to test real-time communication.
+
+Press `Ctrl + C` in the terminal to stop the server.
+
+## Testing
+
+Run the automated unit tests:
+
+```bash
+py -m unittest discover -s tests -v
+```
+
+### Current test results
+
+| Test case | Result |
+|---|---|
+| HTTP GET request parsing | PASS |
+| Malformed HTTP request handling | PASS |
+| HTTP POST body parsing | PASS |
+| HTTP response formatting | PASS |
+| WebSocket handshake accept key | PASS |
+
+**Latest test run: 5 tests passed, 0 failures.**
+
+These tests cover selected HTTP parsing, response, and WebSocket handshake components; they do not represent complete end-to-end testing.
+
+## Team Contributions
+
+**Team Size: 3 Members**
+
+| Member | Responsibility |
+|---|---|
+| Member 1 | TCP networking, HTTP parsing, WebSocket handshake and frames |
+| Member 2 | HTTP routing, chat rooms, private messaging and chatbot logic |
+| Member 3 | Frontend development, testing, logging and documentation |
+
+Replace these role descriptions with actual member names before submission.
+
+## Learning Outcomes
+
+Through this project, we explored:
+
+- How TCP socket communication works.
+- How HTTP requests and responses are structured.
+- How a server parses headers and request bodies.
+- How WebSocket upgrades an HTTP connection.
+- How real-time communication works.
+- How multiple client connections can be handled concurrently.
+- How to test networking components using unit tests.
+
+## Limitations
+
+This is an educational networking project, not a production-ready web server.
+
+Current limitations include:
+
+- No TLS/HTTPS support.
+- No HTTP/2 or HTTP/3 support.
+- No persistent database-backed chat history.
+- No production-grade user authentication.
+- The chatbot uses rule-based responses, not a generative AI model.
+- Only a limited subset of HTTP and WebSocket functionality is implemented.
+
+Do not expose this educational server directly to the public internet.
+
+## Future Enhancements
+
+- Add database-backed chat history.
+- Implement secure user authentication.
+- Add TLS/HTTPS support.
+- Improve error handling and protocol compliance.
+- Add automated integration and load testing.
+- Improve chatbot capabilities.
+
+## Viva Preparation
+
+**1. What is a socket?**  
+A socket is an endpoint used for communication between two devices over a network.
+
+**2. What is HTTP?**  
+HTTP is an application-layer protocol that follows a request-response communication model.
+
+**3. What is WebSocket?**  
+WebSocket provides persistent, bidirectional communication between a client and server.
+
+**4. What is the WebSocket handshake?**  
+It is the HTTP Upgrade process used to establish a WebSocket connection.
+
+**5. Why are threads used?**  
+Threads allow the server to handle multiple client connections concurrently.
+
+**6. What is the difference between HTTP and WebSocket?**  
+HTTP normally uses request-response communication, whereas WebSocket allows ongoing two-way communication over a persistent connection.
+
+---
+
+**Developed as an educational Computer Networking project using Python.**
