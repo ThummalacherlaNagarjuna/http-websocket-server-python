@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Chat — Internet Protocol Suite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">⚡ Internet Protocol Suite</div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="/chat" class="active">Chat</a>
+    </nav>
+  </header>
+
+  <div id="loginOverlay" class="overlay">
+    <div class="login-box">
+      <h2>Join the Live Chat</h2>
+      <p>Pick a username and a room, then start chatting in real time.</p>
+      <input id="usernameInput" type="text" maxlength="20" placeholder="Username (e.g. Rahul)" autocomplete="off">
+      <select id="roomSelect">
+        <option value="general"># general</option>
+        <option value="random"># random</option>
+        <option value="help"># help</option>
+      </select>
+      <button id="joinBtn" class="btn primary">Join Chat</button>
+      <p id="loginError" class="error"></p>
+    </div>
+  </div>
+
+  <main class="container chat-wrap hidden" id="chatWrap">
+    <aside class="card sidebar">
+      <h3 id="roomTitle"># general</h3>
+      <div class="room-list">
+        <button class="room-btn" data-room="general"># general</button>
+        <button class="room-btn" data-room="random"># random</button>
+        <button class="room-btn" data-room="help"># help</button>
+      </div>
+      <h3>Online Users</h3>
+      <ul id="userList" class="user-list"></ul>
+      <p class="hint">Click a user to send a private DM.<br>Tip: type <code>@bot help</code> to talk to the AI bot.</p>
+    </aside>
+
+    <section class="card chat-main">
+      <div class="chat-header">
+        <div>
+          <strong id="chatTitle"># general</strong>
+          <span id="dmBanner" class="dm-banner hidden"></span>
+        </div>
+        <button id="backToRoom" class="btn small hidden">Back to room</button>
+      </div>
+      <div id="messages" class="messages"></div>
+      <div id="typing" class="typing"></div>
+      <div class="chat-input">
+        <input id="messageInput" type="text" maxlength="500" placeholder="Type a message..." autocomplete="off">
+        <button id="sendBtn" class="btn primary">Send</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/chat.js"></script>
+</body>
+</html>

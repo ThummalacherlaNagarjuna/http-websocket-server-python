@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About — Internet Protocol Suite</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">⚡ Internet Protocol Suite</div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/about" class="active">About</a>
+      <a href="/chat">Chat</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>About the Project</h1>
+      <p class="subtitle">
+        We built a complete Internet Protocol Suite in Python. It contains two
+        projects: (1) HTTP Server From Scratch, and (2) WebSocket Chat Server.
+        Project 2 is built on top of Project 1. Only software is used, no hardware.
+      </p>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Objectives</h2>
+        <ul>
+          <li>Understand the HTTP protocol from scratch</li>
+          <li>Build real-time live chat using WebSocket</li>
+          <li>Learn TCP, threads and concurrency practically</li>
+          <li>Learn how browser and server communicate</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>How It Works</h2>
+        <ol>
+          <li>TCP listen on port 8080 (socket.bind / listen)</li>
+          <li>Accept loop → one thread per client connection</li>
+          <li>Parse request: method, path, headers, body</li>
+          <li>Route to a handler or a static file</li>
+          <li>Build response: status line + headers + body</li>
+          <li>Keep-Alive reuses the same connection</li>
+          <li>Chat page upgrades to WebSocket and the Hub broadcasts</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>Work Division — 3 Members</h2>
+        <p><strong>Member 1 — Core Engineer:</strong> TCP server, accept loop,
+        threading, request parsing, WebSocket handshake, Hub/broadcast,
+        client read/write loop, ping/pong.</p>
+        <p><strong>Member 2 — Application Engineer:</strong> Routing, GET/POST
+        handlers, static files, error handling, rooms, DM, AI bot logic,
+        rate limiting.</p>
+        <p><strong>Member 3 — Frontend + Testing Engineer:</strong> HTML/CSS/JS UI,
+        chat UI, styling, testing, documentation, demo preparation, logging.</p>
+      </div>
+      <div class="card">
+        <h2>WebSocket Handshake — Simple Idea</h2>
+        <p>Before live chat starts, browser and server do a quick introduction,
+        like saying "Hello" on a phone call before talking.</p>
+        <ol>
+          <li>Browser sends an Upgrade request</li>
+          <li>Server checks the key and version</li>
+          <li>Server replies <strong>101 Switching Protocols</strong> = OK</li>
+          <li>Live chat starts</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Limitations &amp; Future Scope</h2>
+      <p><strong>Limitations:</strong> no HTTPS (TLS), no HTTP/2, no HTTP/3,
+      no authentication.</p>
+      <p><strong>Future scope:</strong> add HTTPS, file upload, video calls,
+      and upgrade toward HTTP/3 (QUIC).</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Built by a 3-member team · Only software, only Python · No hardware required
+  </footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# HTTP Server From Scratch + WebSocket Chat Server (Python edition)
+#
+# No external dependencies required.
+# Everything runs on the Python 3 standard library:
+#   socket, threading, hashlib, base64, struct, json, urllib.parse, mimetypes
+#
+# Optional (only if you want to run the included smoke tests):
+# none - tests use the standard library too.

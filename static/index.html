@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP Server From Scratch + WebSocket Chat</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">⚡ Internet Protocol Suite</div>
+    <nav>
+      <a href="/" class="active">Home</a>
+      <a href="/about">About</a>
+      <a href="/chat">Chat</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>HTTP Server From Scratch<br><span class="accent">+ WebSocket Chat Server</span></h1>
+      <p class="subtitle">
+        A complete Internet Protocol Suite built with raw Python sockets.
+        No ready-made web framework — we parse HTTP requests byte by byte,
+        and the live chat speaks real RFC 6455 WebSocket frames.
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="/chat">Open Live Chat</a>
+        <a class="btn" href="/about">About the Project</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Project 1 — HTTP Server</h2>
+        <ul>
+          <li>GET / POST request handling</li>
+          <li>Routing: /, /about, /submit</li>
+          <li>Static file serving (HTML, CSS, JS)</li>
+          <li>Header parsing (Host, Content-Length, Connection)</li>
+          <li>Keep-Alive support</li>
+          <li>404 Not Found &amp; 400 Bad Request handling</li>
+          <li>Thread per client — real concurrency</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Project 2 — WebSocket Chat</h2>
+        <ul>
+          <li>WebSocket handshake (HTTP Upgrade → 101)</li>
+          <li>Live broadcast to all clients</li>
+          <li>Rooms: general, random, help</li>
+          <li>Username + online users list</li>
+          <li>Typing indicator &amp; private DMs</li>
+          <li>Message history</li>
+          <li>Ping/Pong keep-alive</li>
+          <li>AI auto-reply bot (rule based)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Tech Stack</h2>
+        <ul>
+          <li>Language: Python 3 (stdlib only)</li>
+          <li>socket + threading (server &amp; concurrency)</li>
+          <li>hashlib + base64 + struct (WebSocket frames)</li>
+          <li>Frontend: HTML, CSS, JavaScript</li>
+          <li>Testing: Browser + curl</li>
+          <li>Hardware: not required</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card form-card">
+      <h2>POST /submit — Form Demo</h2>
+      <p>This form tests request body parsing and POST handling.</p>
+      <form method="POST" action="/submit">
+        <label>Name
+          <input type="text" name="name" placeholder="Your name" required>
+        </label>
+        <label>Message
+          <input type="text" name="message" placeholder="Say something" required>
+        </label>
+        <button class="btn primary" type="submit">Submit</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Try it with curl</h2>
+      <pre>curl -i http://localhost:8080/about
+curl -i -X POST -d "name=Rahul&amp;message=Hi" http://localhost:8080/submit</pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Built by a 3-member team · Only software, only Python · No hardware required
+  </footer>
+</body>
+</html>
