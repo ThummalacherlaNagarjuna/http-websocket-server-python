@@ -1,0 +1,479 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>API Playground | NetworkLab</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        .playground {
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .api-panel {
+            background: #101e32;
+            border: 1px solid #263a56;
+            border-radius: 14px;
+            padding: 22px;
+            margin-top: 22px;
+        }
+
+        .request-row {
+            display: grid;
+            grid-template-columns: 140px 1fr auto;
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .api-panel input,
+        .api-panel select,
+        .api-panel textarea {
+            width: 100%;
+            box-sizing: border-box;
+            background: #091426;
+            color: #e8eef9;
+            border: 1px solid #304763;
+            border-radius: 8px;
+            padding: 12px;
+            font: inherit;
+        }
+
+        .api-panel textarea {
+            min-height: 180px;
+            resize: vertical;
+            font-family: Consolas, monospace;
+        }
+
+        .api-panel button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #0ea5e9;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .api-panel button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            background: #263a56 !important;
+        }
+
+        .response-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .response-stat {
+            background: #091426;
+            border: 1px solid #263a56;
+            padding: 16px;
+            border-radius: 10px;
+        }
+
+        .response-stat small {
+            color: #94a3b8;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .response-stat strong {
+            font-size: 20px;
+        }
+
+        .response-content {
+            background: #091426;
+            border: 1px solid #263a56;
+            padding: 16px;
+            border-radius: 10px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            color: #c7e8ff;
+            min-height: 120px;
+            font-family: Consolas, monospace;
+        }
+
+        .tab-row {
+            display: flex;
+            gap: 10px;
+            margin: 18px 0;
+            flex-wrap: wrap;
+        }
+
+        .tab-row button.active {
+            background: #0369a1;
+        }
+
+        .section-label {
+            display: block;
+            margin: 18px 0 8px;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .status-success {
+            color: #4ade80;
+        }
+
+        .status-error {
+            color: #f87171;
+        }
+
+        @media(max-width: 650px) {
+            .request-row {
+                grid-template-columns: 1fr;
+            }
+
+            .response-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a class="brand" href="/">NetworkLab</a>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/chat">Chat</a>
+        <a href="/dashboard">Monitoring</a>
+    </nav>
+</header>
+
+<main class="content playground">
+
+    <h1>API Testing Playground</h1>
+
+    <p>
+        Test HTTP endpoints, send GET and POST requests,
+        inspect response headers, status codes and execution time.
+    </p>
+
+    <!-- REQUEST PANEL -->
+
+    <section class="api-panel">
+
+        <h2>Request Builder</h2>
+
+        <div class="request-row">
+
+            <select id="method">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="HEAD">HEAD</option>
+            </select>
+
+            <input
+                id="endpoint"
+                type="text"
+                value="/health"
+                placeholder="/health"
+            >
+
+            <button id="send">Send Request</button>
+
+        </div>
+
+        <label class="section-label" for="headers">
+            Request Headers (JSON)
+        </label>
+
+        <textarea id="headers" rows="5">{
+    "Accept": "application/json"
+}</textarea>
+
+        <label class="section-label" for="payload">
+            Request Body (JSON)
+        </label>
+
+        <textarea id="payload">{
+    "message": "Hello from NetworkLab",
+    "source": "API Playground"
+}</textarea>
+
+        <div class="tab-row">
+            <button class="secondary-btn" id="health">
+                Test Health
+            </button>
+
+            <button class="secondary-btn" id="playground">
+                Test POST Endpoint
+            </button>
+
+            <button class="secondary-btn" id="clear">
+                Clear Response
+            </button>
+        </div>
+
+    </section>
+
+    <!-- RESPONSE PANEL -->
+
+    <section class="api-panel">
+
+        <h2>Response</h2>
+
+        <div class="response-grid">
+
+            <div class="response-stat">
+                <small>Status Code</small>
+                <strong id="status">Waiting</strong>
+            </div>
+
+            <div class="response-stat">
+                <small>Response Time</small>
+                <strong id="time">-</strong>
+            </div>
+
+            <div class="response-stat">
+                <small>Response Size</small>
+                <strong id="size">-</strong>
+            </div>
+
+        </div>
+
+        <h3>Response Body</h3>
+
+        <pre class="response-content" id="output">No request sent yet.</pre>
+
+        <h3>Response Headers</h3>
+
+        <pre class="response-content" id="responseHeaders">No response headers yet.</pre>
+
+    </section>
+
+</main>
+
+<script>
+
+const methodInput = document.getElementById("method");
+const endpointInput = document.getElementById("endpoint");
+const payloadInput = document.getElementById("payload");
+const headersInput = document.getElementById("headers");
+
+const sendButton = document.getElementById("send");
+
+const output = document.getElementById("output");
+const responseHeaders = document.getElementById("responseHeaders");
+
+const statusElement = document.getElementById("status");
+const timeElement = document.getElementById("time");
+const sizeElement = document.getElementById("size");
+
+
+// ==========================================
+// SEND HTTP REQUEST
+// ==========================================
+
+async function sendRequest() {
+
+    const method = methodInput.value;
+    const endpoint = endpointInput.value.trim();
+
+    if (!endpoint.startsWith("/") || endpoint.startsWith("//")) {
+        output.textContent = "Error: Enter a valid local endpoint beginning with /.";
+        return;
+    }
+
+    let headers = {};
+
+    try {
+        headers = JSON.parse(headersInput.value || "{}");
+
+        if (
+            !headers ||
+            typeof headers !== "object" ||
+            Array.isArray(headers)
+        ) {
+            throw new Error("Headers must be a JSON object.");
+        }
+
+        for (const [key, value] of Object.entries(headers)) {
+            if (
+                typeof value !== "string" ||
+                /[\r\n]/.test(key) ||
+                /[\r\n]/.test(value)
+            ) {
+                throw new Error("Invalid request header.");
+            }
+        }
+
+    } catch (error) {
+        output.textContent = "Header error: " + error.message;
+        return;
+    }
+
+    const options = {
+        method,
+        headers
+    };
+
+    if (method === "POST") {
+
+        try {
+            const body = JSON.parse(payloadInput.value);
+
+            options.body = JSON.stringify(body);
+
+            if (!headers["Content-Type"] && !headers["content-type"]) {
+                options.headers["Content-Type"] = "application/json";
+            }
+
+        } catch (error) {
+            output.textContent = "JSON error: " + error.message;
+            return;
+        }
+    }
+
+    sendButton.disabled = true;
+    sendButton.textContent = "Sending...";
+
+    output.textContent = "Waiting for response...";
+    responseHeaders.textContent = "Loading...";
+
+    const start = performance.now();
+
+    try {
+
+        const response = await fetch(endpoint, options);
+
+        const end = performance.now();
+
+        const responseText = await response.text();
+
+        let formattedBody;
+
+        try {
+            formattedBody = JSON.stringify(
+                JSON.parse(responseText),
+                null,
+                4
+            );
+        } catch {
+            formattedBody = responseText;
+        }
+
+        const elapsed = (end - start).toFixed(2);
+
+        statusElement.textContent =
+            response.status + " " + response.statusText;
+
+        statusElement.className =
+            response.ok ? "status-success" : "status-error";
+
+        timeElement.textContent = elapsed + " ms";
+
+        sizeElement.textContent =
+            new TextEncoder().encode(responseText).length + " bytes";
+
+        output.textContent = formattedBody || "(Empty response)";
+
+        const headersObject = {};
+
+        response.headers.forEach((value, key) => {
+            headersObject[key] = value;
+        });
+
+        responseHeaders.textContent = JSON.stringify(
+            headersObject,
+            null,
+            4
+        );
+
+    } catch (error) {
+
+        statusElement.textContent = "Request Failed";
+        statusElement.className = "status-error";
+
+        timeElement.textContent = "-";
+        sizeElement.textContent = "-";
+
+        output.textContent = error.message;
+
+        responseHeaders.textContent = "No response received.";
+
+    } finally {
+
+        sendButton.disabled = false;
+        sendButton.textContent = "Send Request";
+
+    }
+}
+
+
+// ==========================================
+// QUICK TEST BUTTONS
+// ==========================================
+
+sendButton.addEventListener("click", sendRequest);
+
+document.getElementById("health").addEventListener("click", () => {
+
+    methodInput.value = "GET";
+    endpointInput.value = "/health";
+
+    sendRequest();
+
+});
+
+document.getElementById("playground").addEventListener("click", () => {
+
+    methodInput.value = "POST";
+    endpointInput.value = "/api/playground";
+
+    sendRequest();
+
+});
+
+
+// ==========================================
+// CLEAR RESPONSE
+// ==========================================
+
+document.getElementById("clear").addEventListener("click", () => {
+
+    output.textContent = "No request sent yet.";
+
+    responseHeaders.textContent = "No response headers yet.";
+
+    statusElement.textContent = "Waiting";
+    statusElement.className = "";
+
+    timeElement.textContent = "-";
+    sizeElement.textContent = "-";
+
+});
+
+
+// ==========================================
+// METHOD CHANGE
+// ==========================================
+
+methodInput.addEventListener("change", () => {
+
+    payloadInput.disabled = methodInput.value !== "POST";
+
+});
+
+payloadInput.disabled = methodInput.value !== "POST";
+
+</script>
+
+</body>
+</html>

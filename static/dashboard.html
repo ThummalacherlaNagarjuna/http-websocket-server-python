@@ -1,0 +1,508 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetworkLab | Live Monitoring</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        .monitor {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .monitor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .live-indicator {
+            color: #22c55e;
+            font-size: 13px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .metric-card, .chart-card, .table-card {
+            background: #172033;
+            border: 1px solid #29364d;
+            border-radius: 14px;
+            padding: 20px;
+            color: #f8fafc;
+        }
+
+        .metric-label {
+            color: #9caec5;
+            font-size: 13px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .chart-card h3, .table-card h3 {
+            margin-top: 0;
+        }
+
+        canvas {
+            width: 100%;
+            height: 220px;
+            display: block;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #29364d;
+            white-space: nowrap;
+        }
+
+        th {
+            color: #9caec5;
+        }
+
+        .status-good {
+            color: #22c55e;
+        }
+
+        .status-error {
+            color: #f87171;
+        }
+
+        .muted {
+            color: #9caec5;
+        }
+
+        @media(max-width:600px) {
+            .monitor {
+                padding: 12px;
+            }
+
+            .metric-value {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a class="brand" href="/">NetworkLab</a>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/chat">Chat</a>
+        <a href="/playground">API Playground</a>
+    </nav>
+</header>
+
+<main class="monitor">
+
+    <div class="monitor-header">
+        <div>
+            <h1>System Monitoring</h1>
+            <p class="muted">Live HTTP and WebSocket server metrics</p>
+        </div>
+
+        <div>
+            <span class="live-indicator">● LIVE</span>
+            <p class="muted" id="lastUpdated">Connecting...</p>
+        </div>
+    </div>
+
+    <section class="metric-grid">
+
+        <div class="metric-card">
+            <div class="metric-label">Total HTTP Requests</div>
+            <div class="metric-value" id="requests">0</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">HTTP Connections</div>
+            <div class="metric-value" id="httpConnections">0</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">WebSocket Connections</div>
+            <div class="metric-value" id="wsConnections">0</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Total Errors</div>
+            <div class="metric-value" id="errors">0</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Rejected Requests</div>
+            <div class="metric-value" id="rejected">0</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Average Response Time</div>
+            <div class="metric-value" id="average">0 ms</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Maximum Response Time</div>
+            <div class="metric-value" id="maximum">0 ms</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-label">Server Uptime</div>
+            <div class="metric-value" id="uptime">0 sec</div>
+        </div>
+
+    </section>
+
+    <section class="chart-grid">
+
+        <div class="chart-card">
+            <h3>Request Activity</h3>
+            <canvas id="requestChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>Average Response Time</h3>
+            <canvas id="responseChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>HTTP Status Codes</h3>
+            <canvas id="statusChart"></canvas>
+        </div>
+
+    </section>
+
+    <section class="table-card">
+        <h3>Top API Endpoints</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Endpoint</th>
+                        <th>Requests</th>
+                    </tr>
+                </thead>
+                <tbody id="endpointRows">
+                    <tr><td colspan="2">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <br>
+
+    <section class="table-card">
+        <h3>Recent HTTP Requests</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Path</th>
+                        <th>Status</th>
+                        <th>Response Time</th>
+                        <th>Client</th>
+                    </tr>
+                </thead>
+                <tbody id="requestRows">
+                    <tr><td colspan="5">Waiting for requests...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <p id="errorMessage" class="status-error"></p>
+
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+function formatUptime(seconds) {
+    seconds = Math.floor(seconds || 0);
+
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remaining = seconds % 60;
+
+    return `${hours}h ${minutes}m ${remaining}s`;
+}
+
+function drawLineChart(canvasId, values, label) {
+    const canvas = $(canvasId);
+    const ctx = canvas.getContext("2d");
+
+    const width = canvas.clientWidth || 300;
+    const height = 220;
+    const ratio = window.devicePixelRatio || 1;
+
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const padding = 30;
+    const data = values.slice(-30);
+
+    if (!data.length) {
+        ctx.fillStyle = "#9caec5";
+        ctx.fillText("Waiting for data...", padding, 100);
+        return;
+    }
+
+    const max = Math.max(1, ...data);
+    const min = Math.min(0, ...data);
+    const range = max - min || 1;
+
+    ctx.strokeStyle = "#40516d";
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+    ctx.moveTo(padding, 15);
+    ctx.lineTo(padding, height - padding);
+    ctx.lineTo(width - 10, height - padding);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+
+    data.forEach((value, index) => {
+        const x = padding +
+            index * (width - padding - 15) /
+            Math.max(1, data.length - 1);
+
+        const y = height - padding -
+            ((value - min) / range) *
+            (height - padding - 25);
+
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+
+    ctx.stroke();
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "11px Arial";
+    ctx.fillText(label, padding, 12);
+    ctx.fillText(String(max.toFixed(1)), 4, 25);
+    ctx.fillText(String(min.toFixed(1)), 4, height - padding);
+}
+
+function drawStatusChart(statusCodes) {
+    const canvas = $("statusChart");
+    const ctx = canvas.getContext("2d");
+
+    const width = canvas.clientWidth || 300;
+    const height = 220;
+    const ratio = window.devicePixelRatio || 1;
+
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const entries = Object.entries(statusCodes || {});
+    const total = entries.reduce(
+        (sum, entry) => sum + entry[1], 0
+    );
+
+    if (!total) {
+        ctx.fillStyle = "#9caec5";
+        ctx.fillText("No HTTP responses yet", 20, 100);
+        return;
+    }
+
+    const colors = {
+        "2": "#22c55e",
+        "3": "#38bdf8",
+        "4": "#f59e0b",
+        "5": "#ef4444"
+    };
+
+    let x = 15;
+    const barY = 35;
+    const barHeight = 24;
+    const available = width - 30;
+
+    entries.forEach(([status, count]) => {
+        const barWidth = available * count / total;
+
+        ctx.fillStyle = colors[status[0]] || "#a78bfa";
+        ctx.fillRect(x, barY, barWidth, barHeight);
+
+        x += barWidth;
+    });
+
+    ctx.font = "12px Arial";
+    ctx.fillStyle = "#cbd5e1";
+
+    let y = 90;
+
+    entries.forEach(([status, count]) => {
+        ctx.fillText(
+            `${status}: ${count} (${(count / total * 100).toFixed(1)}%)`,
+            20,
+            y
+        );
+        y += 23;
+    });
+}
+
+function renderEndpoints(endpoints) {
+    const rows = $("endpointRows");
+
+    if (!endpoints || !endpoints.length) {
+        rows.innerHTML = '<tr><td colspan="2">No requests yet</td></tr>';
+        return;
+    }
+
+    rows.innerHTML = endpoints.map(item => `
+        <tr>
+            <td>${escapeHTML(item.endpoint)}</td>
+            <td>${item.count}</td>
+        </tr>
+    `).join("");
+}
+
+function renderRequests(requests) {
+    const rows = $("requestRows");
+
+    if (!requests || !requests.length) {
+        rows.innerHTML = '<tr><td colspan="5">No requests yet</td></tr>';
+        return;
+    }
+
+    rows.innerHTML = requests.slice().reverse().map(item => `
+        <tr>
+            <td>${escapeHTML(item.method)}</td>
+            <td>${escapeHTML(item.path)}</td>
+            <td class="${item.status >= 400 ? "status-error" : "status-good"}">
+                ${item.status}
+            </td>
+            <td>${Number(item.duration_ms).toFixed(2)} ms</td>
+            <td>${escapeHTML(item.client)}</td>
+        </tr>
+    `).join("");
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+async function refresh() {
+    try {
+        const response = await fetch("/api/stats", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+        const http = data.http || {};
+        const websocket = data.websocket || {};
+
+        $("requests").textContent = http.requests || 0;
+        $("httpConnections").textContent =
+            http.active_http_connections || 0;
+
+        $("wsConnections").textContent =
+            http.active_websocket_connections ||
+            websocket.active_connections || 0;
+
+        $("errors").textContent = http.errors || 0;
+        $("rejected").textContent = http.rejected || 0;
+
+        $("average").textContent =
+            (http.average_response_ms || 0) + " ms";
+
+        $("maximum").textContent =
+            (http.max_response_ms || 0) + " ms";
+
+        $("uptime").textContent =
+            formatUptime(data.uptime_seconds);
+
+        const history = http.history || [];
+
+        drawLineChart(
+            "requestChart",
+            history.map(item => item.requests),
+            "Total requests"
+        );
+
+        drawLineChart(
+            "responseChart",
+            history.map(item => item.avg_response_ms),
+            "Average milliseconds"
+        );
+
+        drawStatusChart(http.status_codes || {});
+
+        renderEndpoints(http.top_endpoints || []);
+        renderRequests(http.recent_requests || []);
+
+        $("lastUpdated").textContent =
+            "Last updated: " + new Date().toLocaleTimeString();
+
+        $("errorMessage").textContent = "";
+
+    } catch (error) {
+        $("errorMessage").textContent =
+            "Monitoring connection failed: " + error.message;
+    }
+}
+
+refresh();
+
+setInterval(refresh, 2000);
+
+window.addEventListener("resize", refresh);
+</script>
+
+</body>
+</html>
